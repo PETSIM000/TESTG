@@ -732,6 +732,7 @@ function newYear(){
 }
 function nextWeek(quiet){
   if(S.event){renderEvent();return}
+  {const late=S.fights.filter(f=>f.week<=S.t&&!S.queue.includes(f.id)&&getB(f.a)&&getB(f.a).mine);for(const f of late){f.week=S.t;S.queue.push(f.id)}}
   if(S.queue.length){openFight(S.queue[0]);return}
   if(S.neg){renderNeg();return}
   {const ex=mine().find(b=>b.contract<=1);if(ex){openNeg(ex.id,true);return}}
@@ -1375,7 +1376,7 @@ function fightDone(){
     }else log(`Défi perdu chez ${g.name} : ${F.res.txt}. +${xp} XP quand même.`,'bad');
   }else{
     applyResult(F,F.f);
-    S.fights=S.fights.filter(x=>x!==F.f);S.queue=S.queue.filter(x=>x!==F.f.id);
+    S.fights=S.fights.filter(x=>x.id!==F.f.id);S.queue=S.queue.filter(x=>x!==F.f.id);
   }
   ui.fight=null;document.getElementById('fx').hidden=true;if(RAF){cancelAnimationFrame(RAF);RAF=0}dispose3();
   save();render();
@@ -4039,6 +4040,7 @@ function enterGame(s){
   S=s;fixup(S);S.set=Object.assign({...DEFSET},S.set||{});if(S.event===undefined)S.event=null;applyTheme();recInit();migr7();if(S.ctr&&S.ctr.list.some(id=>CTRX.includes(id)))newContracts();if(!S.rec25){S.rec25=1;for(const b of S.boxers)if(!b.mine&&!b.retired&&b.l>0&&R()<unbeatP(b)*.8){b.w+=b.l;b.l=0}}ensurePromos();h2hInit();ensureAm();syncPerks();gymInit();
   ensureAllNat();
   Object.assign(ui,{tab:'ecurie',esub:'mine',csub:'cal',sheet:null,fight:null,confirm:null,bookFor:null,div:null,oc:{},expCode:null,rsub:'monde',rnat:S.home,bsc:'niv'});
+  {const late=S.fights.filter(f=>f.week<S.t&&!S.queue.includes(f.id)&&getB(f.a)&&getB(f.a).mine);for(const f of late){f.week=S.t;S.queue.push(f.id)}}
   closeMenu();render();save();
   if(S.queue.length&&!S.event)openFight(S.queue[0]);
 }
